@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_header %}
+{% block title %}QR Code &amp; Poster – Masala Markt Admin{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block body %}
+{{ admin_header(admin, csrf_token, "qr") }}
+
+<main class="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-6">
+  <h1 class="text-2xl font-extrabold text-brand-red sm:text-3xl">QR Code &amp; Shop Poster</h1>
+  <p class="mt-1 text-sm text-gray-600">Customers scan this code with their phone camera to open the registration page.</p>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    <section class="card p-6 text-center">
+      <img src="/admin/qr.png" alt="QR code linking to {{ registration_url }}" width="320" height="320" class="mx-auto h-auto w-full max-w-xs rounded-lg border border-gray-200">
+      <p class="mt-4 break-all rounded-lg bg-brand-grey px-3 py-2 font-mono text-sm">{{ registration_url }}</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <a href="/admin/qr.png?download=true" class="btn-primary">Download QR (PNG)</a>
+        <a href="/admin/poster" target="_blank" rel="noopener" class="btn-secondary">Open A4 poster</a>
+      </div>
+    </section>
+
+    <section class="card p-6 text-sm leading-relaxed text-gray-700">
+      <h2 class="text-lg font-extrabold text-brand-red">How to use</h2>
+      <ol class="mt-3 list-decimal space-y-2 pl-5">
+        <li>Click <strong>Open A4 poster</strong> and print it (or “Save as PDF”). In the print dialog enable <em>Background graphics</em> so the yellow prints.</li>
+        <li>Before printing, test it: scan the code on screen with an iPhone and an Android phone.</li>
+        <li>Place the poster at eye level near the entrance and the till.</li>
+      </ol>
+      <h2 class="mt-6 text-lg font-extrabold text-brand-red">Changing the domain</h2>
+      <p class="mt-2">
+        The QR code always points to <code class="rounded bg-brand-grey px-1">PUBLIC_BASE_URL/register</code>.
+        If your domain changes, update <code class="rounded bg-brand-grey px-1">PUBLIC_BASE_URL</code> in <code class="rounded bg-brand-grey px-1">.env</code>,
+        restart the app, then download and print the new QR code / poster.
+      </p>
+      {% if registration_url.startswith('http://localhost') or registration_url.startswith('http://127.') %}
+      <p class="alert alert-error mt-4">This QR code points to <strong>localhost</strong> and will not work on customers’ phones. Set PUBLIC_BASE_URL to your real domain first.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

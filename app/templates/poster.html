@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_icon %}
+{% block title %}Masala Markt – WhatsApp QR Poster (A4){% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}poster-page bg-gray-300 text-brand-ink{% endblock %}
+
+{% block body %}
+<div class="mx-auto flex max-w-[210mm] items-center justify-between gap-3 px-2 py-4 print:hidden">
+  <a href="/admin/qr" class="btn-secondary text-sm">‹ Back</a>
+  <p class="hidden text-sm text-gray-700 sm:block">Tip: enable “Background graphics” in the print dialog.</p>
+  <button type="button" id="print-btn" class="btn-primary text-sm">Print poster</button>
+</div>
+
+<article class="poster">
+  <div class="poster-band">
+    <span class="brand-logo poster-logo">MASALA MARKT</span>
+  </div>
+
+  <div class="poster-body">
+    <div class="flex items-center justify-center gap-4">
+      {{ wa_icon("h-[22mm] w-[22mm] shrink-0") }}
+      <h1 class="poster-title">Join Our WhatsApp Community!</h1>
+    </div>
+    <p class="poster-subtitle">Scan Here to Receive Exclusive Offers!</p>
+
+    <div class="poster-qr">
+      <img src="/admin/qr.png" alt="QR code to register for Masala Markt WhatsApp offers">
+    </div>
+
+    <p class="poster-steps">
+      <span>1. Open your phone camera</span>
+      <span>2. Scan the code</span>
+      <span>3. Enter your name &amp; number</span>
+    </p>
+    <p class="poster-url">{{ registration_url }}</p>
+  </div>
+
+  <footer class="poster-footer">
+    <span class="font-black uppercase tracking-wide">Masala Markt</span>
+    <span>{{ business.address_line }}</span>
+  </footer>
+</article>
+<script src="/static/js/poster.js?v={{ asset_version }}" defer></script>
+{% endblock %}

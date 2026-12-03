@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_header, site_footer, wa_icon %}
+{% block title %}Join the Masala Markt WhatsApp Community{% endblock %}
+{% block description %}Register for Masala Markt WhatsApp offers: special grocery offers, exclusive discounts and exciting deals.{% endblock %}
+
+{% block body %}
+{{ brand_header() }}
+
+<main class="flex-1 px-4 pb-12">
+  <div class="mx-auto -mt-7 w-full max-w-lg">
+    <section class="card">
+      <div class="px-5 pb-1 pt-6 sm:px-8 sm:pt-8">
+        <div class="flex items-center gap-2.5">
+          {{ wa_icon("h-9 w-9 shrink-0") }}
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">WhatsApp offers group</span>
+        </div>
+        <h1 class="mt-4 text-[1.65rem] font-extrabold leading-tight text-brand-red sm:text-3xl">
+          Join the Masala Markt WhatsApp Community!
+        </h1>
+        <p class="mt-3 text-[15px] leading-relaxed text-gray-600 sm:text-base">
+          Stay connected with us and never miss our special grocery offers, exclusive discounts and exciting deals.
+        </p>
+        <ul class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-brand-darkred">
+          <li class="rounded-full bg-brand-yellow/40 px-3 py-1">Special offers</li>
+          <li class="rounded-full bg-brand-yellow/40 px-3 py-1">Exclusive discounts</li>
+          <li class="rounded-full bg-brand-yellow/40 px-3 py-1">Exciting deals</li>
+        </ul>
+      </div>
+
+      <form id="register-form" action="/register" method="post" novalidate class="space-y-5 px-5 pb-7 pt-5 sm:px-8 sm:pb-8">
+        <div id="form-alert" role="alert" aria-live="polite"
+             class="{% if form_info %}alert alert-info{% elif form_error %}alert alert-error{% else %}hidden{% endif %}">{{ form_info or form_error or "" }}</div>
+
+        <div>
+          <label for="full_name" class="label">Full Name</label>
+          <input id="full_name" name="full_name" type="text" required maxlength="100"
+                 autocomplete="name" autocapitalize="words" enterkeyhint="next"
+                 placeholder="e.g. Ayesha Khan"
+                 value="{{ values.full_name or '' }}"
+                 aria-describedby="full_name-error"
+                 class="input {% if errors.full_name %}input-invalid{% endif %}"
+                 {% if errors.full_name %}aria-invalid="true"{% endif %}>
+          <p id="full_name-error" class="field-error {% if not errors.full_name %}hidden{% endif %}">{{ errors.full_name or "" }}</p>
+        </div>
+
+        <div>
+          <label for="whatsapp_number" class="label">WhatsApp Number</label>
+          <input id="whatsapp_number" name="whatsapp_number" type="tel" required maxlength="30"
+                 inputmode="tel" autocomplete="tel" enterkeyhint="done"
+                 placeholder="+49 151 23456789"
+                 value="{{ values.whatsapp_number or '' }}"
+                 aria-describedby="whatsapp_number-hint whatsapp_number-error"
+                 class="input {% if errors.whatsapp_number %}input-invalid{% endif %}"
+                 {% if errors.whatsapp_number %}aria-invalid="true"{% endif %}>
+          <p id="whatsapp_number-hint" class="mt-1.5 text-xs text-gray-500">
+            Please include your country code, e.g. <span class="font-semibold">+49</span> for Germany or <span class="font-semibold">+92</span> for Pakistan.
+          </p>
+          <p id="whatsapp_number-error" class="field-error {% if not errors.whatsapp_number %}hidden{% endif %}">{{ errors.whatsapp_number or "" }}</p>
+        </div>
+
+        <div>
+          <label for="privacy_consent" class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-brand-grey p-3.5 {% if errors.privacy_consent %}border-brand-red{% endif %}">
+            <input id="privacy_consent" name="privacy_consent" type="checkbox" required
+                   class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand-red"
+                   aria-describedby="privacy_consent-error"
+                   {% if consent_checked %}checked{% endif %}>
+            <span class="text-sm leading-relaxed text-gray-700">
+              I agree that Masala Markt may store my name and WhatsApp number and contact me via
+              WhatsApp about promotions and offers, including adding me to its WhatsApp offers group.
+              I can withdraw my consent at any time.
+              <a href="/privacy" target="_blank" rel="noopener" class="font-semibold text-brand-red underline underline-offset-2">Privacy Policy</a>
+            </span>
+          </label>
+          <p id="privacy_consent-error" class="field-error {% if not errors.privacy_consent %}hidden{% endif %}">{{ errors.privacy_consent or "" }}</p>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn-primary w-full py-4 text-lg">
+          <svg id="submit-spinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+            <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+          <span id="submit-label">Submit</span>
+        </button>
+
+        <p class="text-center text-xs text-gray-500">
+          We never share your number. We add you to our WhatsApp group manually within 1–2 days.
+        </p>
+      </form>
+    </section>
+  </div>
+</main>
+
+{{ site_footer() }}
+<script src="/static/js/register.js?v={{ asset_version }}" defer></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Caddy gets and renews a free Let's Encrypt certificate automatically.
+# DOMAIN comes from the environment (set DOMAIN=register.your-domain.com in .env).
+{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy app:8000
+}

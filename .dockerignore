@@ -1,0 +1,12 @@
+.env
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+backups/
+qr/
+node_modules/
+tests/
+app/static/css/input.css

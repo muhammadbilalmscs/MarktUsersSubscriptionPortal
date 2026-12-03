@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_header, wa_icon %}
+{% block title %}Customers – Masala Markt Admin{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
+{% macro status_badge(c) -%}
+<span data-role="badge" class="{{ 'badge badge-added' if c.membership_status == 'added' else 'badge badge-pending' }}">{{ c.status_label }}</span>
+{%- endmacro %}
+
+{% block body %}
+{{ admin_header(admin, csrf_token, "dashboard") }}
+
+<main class="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold text-brand-red sm:text-3xl">WhatsApp Registrations</h1>
+      <p class="text-sm text-gray-500">Times shown in Berlin time · {{ now_local.strftime("%d.%m.%Y %H:%M") }}</p>
+    </div>
+    <a href="/api/admin/export/csv" class="btn-secondary">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      Export all (CSV)
+    </a>
+  </div>
+
+  {# --- stats --------------------------------------------------------------------------- #}
+  <section class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Statistics">
+    <div class="stat-card">
+      <p class="stat-label">Total customers</p>
+      <p class="stat-value" data-stat="total">{{ stats.total }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">New today</p>
+      <p class="stat-value" data-stat="today">{{ stats.today }}</p>
+    </div>
+    <div class="stat-card border-l-4 border-brand-yellow">
+      <p class="stat-label">Waiting to be added</p>
+      <p class="stat-value text-brand-red" data-stat="pending">{{ stats.pending }}</p>
+    </div>
+    <div class="stat-card border-l-4 border-green-500">
+      <p class="stat-label">Added to group</p>
+      <p class="stat-value text-green-700" data-stat="added">{{ stats.added }}</p>
+    </div>
+  </section>
+
+  {# --- latest registrations -------------------------------------------------------------- #}
+  <section class="card mt-6 overflow-hidden" aria-labelledby="latest-heading">
+    <div class="flex items-center justify-between bg-brand-yellow px-5 py-3">
+      <h2 id="latest-heading" class="font-extrabold uppercase tracking-wide text-brand-red">Latest registrations</h2>
+      <span class="text-xs font-semibold text-brand-darkred">Newest first</span>
+    </div>
+    {% if latest %}
+    <ul class="divide-y divide-gray-100">
+      {% for c in latest %}
+      <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <div class="min-w-0">
+          <p class="truncate font-bold">{{ c.full_name }}</p>
+          <p class="text-sm text-gray-500">{{ c.whatsapp_number_normalized|phone_display }} · {{ c.registration_timestamp|berlin_datetime }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          {{ status_badge(c) }}
+          <a href="{{ c.whatsapp_chat_url }}" target="_blank" rel="noopener noreferrer" class="wa-link" title="Open WhatsApp chat">
+            {{ wa_icon("h-5 w-5") }}<span>Chat</span>
+          </a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="px-5 py-8 text-center text-gray-500">No registrations yet. Print the QR poster and place it in the shop!</p>
+    {% endif %}
+  </section>
+
+  {# --- filters ----------------------------------------------------------------------------- #}
+  <section class="card mt-6 p-4 sm:p-5" aria-label="Search and filters">
+    <form method="get" action="/admin/dashboard" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-4">
+        <label for="q" class="label-sm">Search name or number</label>
+        <input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="e.g. Khan or 0151…" class="input input-sm">
+      </div>
+      <div class="lg:col-span-2">
+        <label for="status" class="label-sm">Status</label>
+        <select id="status" name="status" class="input input-sm">
+          <option value="all" {% if filters.status == 'all' %}selected{% endif %}>All</option>
+          <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="added" {% if filters.status == 'added' %}selected{% endif %}>Added to WhatsApp Group</option>
+        </select>
+      </div>
+      <div class="lg:col-span-2">
+        <label for="date_from" class="label-sm">Registered from</label>
+        <input id="date_from" name="date_from" type="date" value="{{ filters.date_from or '' }}" class="input input-sm">
+      </div>
+      <div class="lg:col-span-2">
+        <label for="date_to" class="label-sm">Registered until</label>
+        <input id="date_to" name="date_to" type="date" value="{{ filters.date_to or '' }}" class="input input-sm">
+      </div>
+      <div class="lg:col-span-2">
+        <label for="sort" class="label-sm">Sort</label>
+        <select id="sort" name="sort" class="input input-sm">
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        </select>
+      </div>
+      <div class="flex gap-2 sm:col-span-2 lg:col-span-12">
+        <button type="submit" class="btn-primary px-6 py-2.5 text-sm">Apply filters</button>
+        {% if filters_active %}<a href="/admin/dashboard" class="btn-secondary py-2.5 text-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  {# --- table ------------------------------------------------------------------------------- #}
+  <section class="card mt-6 overflow-hidden" aria-label="Customers">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3 text-sm text-gray-600">
+      <span>
+        {% if result.total %}Showing <strong>{{ result.first_index }}–{{ result.last_index }}</strong> of <strong>{{ result.total }}</strong>{% if filters_active %} matching{% endif %} customers
+        {% else %}No customers found{% if filters_active %} for these filters{% endif %}.{% endif %}
+      </span>
+      <span id="toast" role="status" aria-live="polite" class="hidden"></span>
+    </div>
+
+    {% if result.items %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-brand-grey text-xs uppercase tracking-wide text-gray-500">
+          <tr>
+            <th scope="col" class="px-4 py-3">Customer</th>
+            <th scope="col" class="px-4 py-3">WhatsApp</th>
+            <th scope="col" class="px-4 py-3">Date</th>
+            <th scope="col" class="px-4 py-3">Time</th>
+            <th scope="col" class="px-4 py-3">Status</th>
+            <th scope="col" class="px-4 py-3">Notes</th>
+            <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for c in result.items %}
+          <tr data-customer-id="{{ c.id }}" data-status="{{ c.membership_status }}" data-name="{{ c.full_name }}" class="align-top hover:bg-brand-grey/60">
+            <td class="px-4 py-3">
+              <p class="font-bold">{{ c.full_name }}</p>
+              <p class="text-xs text-gray-400">#{{ c.id }}</p>
+            </td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <a href="{{ c.whatsapp_chat_url }}" target="_blank" rel="noopener noreferrer" class="wa-link" title="Open WhatsApp chat with {{ c.full_name }}">
+                {{ wa_icon("h-5 w-5") }}<span>{{ c.whatsapp_number_normalized|phone_display }}</span>
+              </a>
+            </td>
+            <td class="whitespace-nowrap px-4 py-3">{{ c.registration_timestamp|berlin_date }}</td>
+            <td class="whitespace-nowrap px-4 py-3">{{ c.registration_timestamp|berlin_time }}</td>
+            <td class="px-4 py-3">
+              <div class="flex min-w-[11rem] flex-col items-start gap-1.5">
+                {{ status_badge(c) }}
+                <span data-role="added-at" class="text-xs text-gray-400">{% if c.added_to_group_at %}since {{ c.added_to_group_at|berlin_datetime }}{% endif %}</span>
+                <button type="button" data-action="toggle-status" class="text-xs font-bold text-brand-red underline-offset-2 hover:underline">
+                  {{ 'Set back to Pending' if c.membership_status == 'added' else 'Mark as added to group' }}
+                </button>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex min-w-[13rem] flex-col gap-1.5">
+                <label for="notes-{{ c.id }}" class="sr-only">Notes for {{ c.full_name }}</label>
+                <textarea id="notes-{{ c.id }}" data-role="notes" rows="2" maxlength="1000" placeholder="Optional note…" class="input input-sm resize-y">{{ c.admin_notes or '' }}</textarea>
+                <button type="button" data-action="save-notes" class="self-start text-xs font-bold text-brand-red underline-offset-2 hover:underline">Save note</button>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" data-action="delete" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-brand-red" title="Delete registration (e.g. removal request)">
+                <span class="sr-only">Delete {{ c.full_name }}</span>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if result.pages > 1 %}
+    <nav class="flex flex-wrap items-center justify-center gap-1.5 border-t border-gray-100 px-4 py-4" aria-label="Pagination">
+      {% if result.page > 1 %}<a href="{{ page_url(result.page - 1) }}" class="page-link">‹ Prev</a>{% endif %}
+      {% if result.window()[0] > 1 %}<a href="{{ page_url(1) }}" class="page-link">1</a>{% if result.window()[0] > 2 %}<span class="px-1 text-gray-400">…</span>{% endif %}{% endif %}
+      {% for p in result.window() %}
+        {% if p == result.page %}<span class="page-link page-link-active" aria-current="page">{{ p }}</span>
+        {% else %}<a href="{{ page_url(p) }}" class="page-link">{{ p }}</a>{% endif %}
+      {% endfor %}
+      {% if result.window()[-1] < result.pages %}{% if result.window()[-1] < result.pages - 1 %}<span class="px-1 text-gray-400">…</span>{% endif %}<a href="{{ page_url(result.pages) }}" class="page-link">{{ result.pages }}</a>{% endif %}
+      {% if result.page < result.pages %}<a href="{{ page_url(result.page + 1) }}" class="page-link">Next ›</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+  </section>
+
+  <p class="mt-6 text-xs text-gray-500">
+    Customer data is confidential. Do not share this list. Only add customers who gave consent; delete entries when a customer asks for removal.
+  </p>
+</main>
+<script src="/static/js/admin.js?v={{ asset_version }}" defer></script>
+{% endblock %}

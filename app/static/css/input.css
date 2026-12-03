@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+@layer components {
+  /* MASALA MARKT word mark: heavy, uppercase, red on bright yellow. */
+  .brand-logo {
+    font-family: "Arial Black", "Arial Bold", Gadget, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 900;
+    @apply inline-block select-none bg-brand-yellow uppercase leading-none tracking-tight text-brand-red;
+  }
+
+  .card { @apply rounded-2xl bg-white shadow-lg shadow-black/5 ring-1 ring-black/5; }
+
+  .label { @apply mb-1.5 block text-sm font-bold text-brand-ink; }
+  .label-sm { @apply mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500; }
+
+  .input {
+    @apply block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-brand-ink shadow-sm transition placeholder:text-gray-400 focus:border-brand-red focus:outline-none focus:ring-4 focus:ring-brand-red/15;
+  }
+  .input-sm { @apply rounded-lg px-3 py-2 text-sm; }
+  .input-invalid { @apply border-brand-red bg-red-50/40 ring-4 ring-brand-red/10; }
+  .field-error { @apply mt-1.5 text-sm font-semibold text-brand-red; }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-red px-5 py-3 font-bold text-white shadow-md shadow-brand-red/20 transition hover:bg-brand-darkred focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-red/30 active:translate-y-px disabled:cursor-wait disabled:opacity-75;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-brand-red bg-white px-4 py-2.5 font-bold text-brand-red transition hover:bg-red-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-red/20;
+  }
+
+  .alert { @apply rounded-xl border px-4 py-3 text-sm font-medium leading-relaxed; }
+  .alert-error { @apply border-brand-red/30 bg-red-50 text-brand-darkred; }
+  .alert-info { @apply border-green-300 bg-green-50 text-green-800; }
+
+  .nav-link { @apply rounded-lg px-3 py-2 text-brand-darkred transition hover:bg-white/60; }
+  .nav-link-active { @apply bg-white text-brand-red shadow-sm; }
+
+  .stat-card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-5; }
+  .stat-label { @apply text-xs font-bold uppercase tracking-wide text-gray-500; }
+  .stat-value { @apply mt-1 text-3xl font-black text-brand-ink sm:text-4xl; }
+
+  .badge { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold; }
+  .badge-pending { @apply bg-brand-yellow/50 text-brand-darkred; }
+  .badge-added { @apply bg-green-100 text-green-800; }
+
+  .wa-link { @apply inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-green-700 hover:bg-green-50; }
+
+  .page-link { @apply min-w-[2.25rem] rounded-lg border border-gray-200 px-3 py-1.5 text-center text-sm font-semibold text-gray-700 hover:border-brand-red hover:text-brand-red; }
+  .page-link-active { @apply border-brand-red bg-brand-red text-white hover:text-white; }
+
+  /* Simple readable typography for the privacy policy. */
+  .prose-mm h1 { @apply text-2xl font-extrabold leading-tight text-brand-red sm:text-3xl; }
+  .prose-mm h2 { @apply mt-7 text-lg font-extrabold text-brand-red; }
+  .prose-mm p { @apply mt-2 leading-relaxed text-gray-700; }
+  .prose-mm ul { @apply mt-2 list-disc space-y-1 pl-6 text-gray-700; }
+
+  /* ---- Printable A4 poster ----------------------------------------------------------- */
+  .poster {
+    width: 210mm;
+    height: 297mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    @apply mx-auto mb-8 flex flex-col overflow-hidden bg-brand-yellow shadow-2xl;
+  }
+  .poster-band { @apply flex justify-center border-b-[3mm] border-brand-red pb-[7mm] pt-[11mm]; }
+  .poster-logo { font-size: 19mm; @apply whitespace-nowrap; }
+  .poster-body { @apply flex flex-1 flex-col items-center justify-center px-[14mm] py-[6mm] text-center; }
+  .poster-title { font-size: 13mm; @apply font-black leading-[1.05] text-brand-red; }
+  .poster-subtitle { font-size: 7.5mm; @apply mt-[4mm] font-extrabold text-brand-ink; }
+  .poster-qr { @apply mt-[6mm] rounded-[6mm] border-[2.5mm] border-brand-red bg-white p-[3mm]; }
+  .poster-qr img { width: 104mm; height: 104mm; image-rendering: pixelated; }
+  .poster-steps { font-size: 5mm; @apply mt-[5mm] flex flex-wrap justify-center gap-x-[6mm] gap-y-[1mm] font-bold text-brand-darkred; }
+  .poster-url { font-size: 4mm; @apply mt-[3mm] font-mono text-brand-ink/70; }
+  .poster-footer { font-size: 5mm; @apply flex shrink-0 flex-col items-center gap-[1mm] bg-brand-red py-[5mm] text-white; }
+}
+
+@page { size: A4 portrait; margin: 0; }
+
+@media print {
+  html, body { background: #fff !important; margin: 0; }
+  .poster { margin: 0; box-shadow: none; page-break-after: avoid; }
+}

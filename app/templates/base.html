@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Masala Markt{% endblock %}</title>
+  <meta name="description" content="{% block description %}Masala Markt – your grocery store at Ollenhauerstraße 138, 13403 Berlin.{% endblock %}">
+  <meta name="theme-color" content="#FFD928">
+  {% block meta %}{% endblock %}
+  <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ asset_version }}">
+</head>
+<body class="{% block body_class %}flex min-h-screen flex-col bg-brand-grey text-brand-ink antialiased{% endblock %}">
+{% block body %}{% endblock %}
+</body>
+</html>

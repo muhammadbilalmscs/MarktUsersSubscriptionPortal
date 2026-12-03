@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_header, site_footer %}
+{% block title %}Privacy Policy – Masala Markt{% endblock %}
+
+{% block body %}
+{{ brand_header() }}
+
+<main class="flex-1 px-4 pb-12">
+  <article class="card prose-mm mx-auto -mt-7 w-full max-w-2xl px-5 py-8 sm:px-10">
+    <h1>Privacy Policy – WhatsApp Offers Registration</h1>
+    <p class="text-sm text-gray-500">Datenschutzerklärung für die WhatsApp-Angebotsgruppe</p>
+
+    <div class="my-6 rounded-xl border-2 border-dashed border-brand-red bg-red-50 p-4 text-sm text-brand-darkred">
+      <strong>Template notice for the shop owner:</strong> this is a starting template, not legal advice.
+      Before going live, complete the bracketed fields, check the text with a data-protection advisor,
+      and define your data-retention procedure. Delete this box once done.
+    </div>
+
+    <h2>1. Who is responsible (controller)</h2>
+    <p>
+      Masala Markt, {{ business.address_line }}<br>
+      Owner / Inhaber: [Full name of owner]<br>
+      Email: [contact email] · Phone: [contact phone]
+    </p>
+
+    <h2>2. What data we collect</h2>
+    <ul>
+      <li>Your full name</li>
+      <li>Your WhatsApp number</li>
+      <li>Your consent and the date/time you gave it</li>
+      <li>The date/time of your registration and whether we have added you to our WhatsApp group</li>
+    </ul>
+    <p>We do not set tracking or advertising cookies on the registration page.</p>
+
+    <h2>3. Why we collect it (purpose)</h2>
+    <p>
+      We use your name and WhatsApp number only to add you to the Masala Markt WhatsApp offers
+      group and to send you information about our promotions, discounts and special offers.
+      We do not use your data for any other purpose and we never sell it.
+    </p>
+
+    <h2>4. Legal basis</h2>
+    <p>
+      Your explicit consent, Art. 6(1)(a) GDPR (DSGVO). Giving consent is voluntary and is not
+      required to shop at Masala Markt.
+    </p>
+
+    <h2>5. Adding you to the WhatsApp group</h2>
+    <p>
+      We add customers to our group manually; nobody is added automatically. WhatsApp is operated by
+      WhatsApp Ireland Ltd. (Meta). Messages are processed by WhatsApp under its own privacy policy,
+      which can include transfers to countries outside the EU.
+      [Describe your group type here – e.g. an announcement-only WhatsApp Community. Note: in a normal
+      WhatsApp group, other group members can see your phone number.]
+    </p>
+
+    <h2>6. Who can see your data</h2>
+    <p>
+      Only authorised Masala Markt staff can see the registration list. The list is never published.
+      [Name your hosting provider here, e.g. “Our server is hosted by [provider] in [country].”]
+    </p>
+
+    <h2>7. How long we keep it</h2>
+    <p>
+      We keep your data while you are a member of our offers group. If you withdraw consent or ask us
+      to delete your data, we delete it without undue delay. [Add your retention period, e.g. “Entries
+      not added to the group are deleted after [X] months.”]
+    </p>
+
+    <h2>8. Your rights</h2>
+    <p>You have the right to:</p>
+    <ul>
+      <li>withdraw your consent at any time, with effect for the future (Art. 7(3) GDPR)</li>
+      <li>access your data (Art. 15), correction (Art. 16) and deletion (Art. 17)</li>
+      <li>restriction of processing (Art. 18) and data portability (Art. 20)</li>
+      <li>lodge a complaint with a supervisory authority, e.g. the Berlin Commissioner for Data
+        Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit)</li>
+    </ul>
+
+    <h2>9. How to leave or ask for removal</h2>
+    <p>
+      Simply leave the WhatsApp group, send us the message “STOP” on WhatsApp, ask at the till in our
+      shop, or email [contact email]. We will remove you from the group and delete your registration.
+    </p>
+
+    <p class="mt-8 text-sm text-gray-500">Last updated: [date]</p>
+    <p class="mt-6"><a href="/register" class="btn-primary">Back to registration</a></p>
+  </article>
+</main>
+
+{{ site_footer() }}
+{% endblock %}

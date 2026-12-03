@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    image: masala-markt:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/masala_markt.db
+      # Trust X-Forwarded-For from the reverse proxy. The app port is only bound to
+      # 127.0.0.1 (or the internal Docker network), so nobody else can spoof it.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - masala_data:/app/data
+    ports:
+      # Only reachable from the server itself. Caddy/Nginx publishes it on 80/443.
+      - "127.0.0.1:8000:8000"
+
+  # Optional: automatic HTTPS with Caddy. Start with:  docker compose --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  masala_data:
+  caddy_data:
+  caddy_config:
