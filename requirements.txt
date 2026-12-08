@@ -9,3 +9,4 @@ bcrypt==5.1.0
 qrcode[pil]==8.2
 phonenumbers==9.0.44
 tzdata==2026.6
+psycopg[binary]==3.3.9

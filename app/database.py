@@ -23,10 +23,12 @@ def init_db(database_url: str) -> tuple[Engine, sessionmaker[Session]]:
     """Create the engine, create missing tables and return (engine, session factory)."""
     _ensure_sqlite_dir(database_url)
     is_sqlite = database_url.startswith("sqlite")
-    engine = create_engine(
-        database_url,
-        connect_args={"check_same_thread": False} if is_sqlite else {},
-    )
+    if is_sqlite:
+        engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    else:
+        # Neon suspends idle databases and drops their connections: test each pooled
+        # connection before use and recycle them well before the idle timeout.
+        engine = create_engine(database_url, pool_pre_ping=True, pool_recycle=300, pool_size=5)
 
     if is_sqlite:
 

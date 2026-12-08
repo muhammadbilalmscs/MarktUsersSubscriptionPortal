@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     #   python -c "import secrets; print(secrets.token_urlsafe(48))"
     secret_key: str = ""
 
-    # SQLite file. In Docker this lives on a named volume mounted at /app/data.
+    # SQLite file (local / Docker volume) or a Postgres URL such as the one Neon gives you.
     database_url: str = "sqlite:///./data/masala_markt.db"
 
     # Public address of the site, used for the QR code (QR points to <PUBLIC_BASE_URL>/register).
@@ -51,6 +51,16 @@ class Settings(BaseSettings):
         value = value.strip().rstrip("/")
         if not value.startswith(("http://", "https://")):
             raise ValueError("PUBLIC_BASE_URL must start with http:// or https://")
+        return value
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalise_db_url(cls, value: str) -> str:
+        # Neon/Render hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver name.
+        value = value.strip()
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
         return value
 
     @property

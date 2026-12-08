@@ -1,0 +1,37 @@
+# Render Blueprint: free web service, data in Neon Postgres (free, no expiry).
+# Render dashboard -> New -> Blueprint -> pick this repo. Render will ask for the
+# values marked "sync: false" (secrets are never stored in this file).
+services:
+  - type: web
+    name: masala-markt
+    runtime: docker
+    plan: free
+    region: frankfurt          # same region as the Neon database (eu-central-1)
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT               # the Dockerfile serves on 8000
+        value: "8000"
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL       # paste the Neon connection string
+        sync: false
+      - key: PUBLIC_BASE_URL    # e.g. https://masala-markt.onrender.com (the QR code points here)
+        sync: false
+      - key: STORE_WEBSITE_URL
+        value: /register
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: FORWARDED_ALLOW_IPS  # Render's proxy sets X-Forwarded-For; needed for per-IP rate limits
+        value: "*"
+      - key: DEFAULT_PHONE_REGION
+        value: DE
+      # One-time admin bootstrap: set both on the first deploy, then delete ADMIN_PASSWORD
+      # in the dashboard (the admin is stored in the database and stays).
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
